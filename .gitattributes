@@ -1,0 +1,2 @@
+# Preserve the upstream source distributions across Windows and Linux checkouts.
+third_party/** -text

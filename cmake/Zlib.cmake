@@ -1,0 +1,5 @@
+set(ZLIB_BUILD_TESTING OFF)
+set(ZLIB_BUILD_SHARED OFF)
+set(ZLIB_BUILD_STATIC ON)
+set(ZLIB_INSTALL OFF)
+add_subdirectory(third_party/zlib-1.4 EXCLUDE_FROM_ALL)
