@@ -1,27 +1,33 @@
-# 重新生成 gSOAP 代码
+# 重新生成 gSOAP 接口
 
-正常编译直接使用 generated 中的源码。生成工具和 import 目录来自仓库中的 third_party/gsoap-2.8/gsoap。
+普通构建直接使用 generated 中的源码。仅在需要更新协议或重新生成绑定时才运行脚本。以下命令在 Windows PowerShell 7 中从项目根目录执行。
 
-## 从已有 onvif.h 生成
+## 完整生成（需要联网）
 
-先备份有意修改过的生成文件。脚本在 generated 目录运行，会覆盖同名文件。在 Windows 项目根目录执行下列命令。
+项目已包含 [ONVIF Specs 26.06](../third_party/specs-26.06/README.md)。安装 MSYS2 UCRT64 的 `mingw-w64-ucrt-x86_64-gsoap` 包后，先预览生成结果。
+
+```powershell
+.\tools\generate.ps1 -Preview
+```
+
+脚本在 build 下创建独立目录，预览模式会打印并保留该目录，不覆盖 generated。确认无误后执行完整生成。执行前请保存对生成文件的手动修改。
 
 ```powershell
 .\tools\generate.ps1
 ```
 
-脚本调用 soapcpp2。参数 `-j` 生成持有 soap 指针的 C++ Proxy，`-C` 只生成客户端，`-L` 跳过独立库文件，`-x` 省略 XML 示例，`-I` 指向 gSOAP import 目录。
+1. MSYS2 的 wsdl2h 读取 third_party/specs-26.06/wsdl 下的 ver10/device/wsdl/devicemgmt.wsdl、ver10/media/wsdl/media.wsdl、ver20/ptz/wsdl/ptz.wsdl，并使用内置 gSOAP 的 WS/typemap.dat 生成 onvif.h。工具默认目录为 `C:\msys64\ucrt64\bin`，可用 `-MsysBin` 指向其他安装位置。
+2. 规范引用的 b-2.xsd、bf-2.xsd 和 t-1.xsd 由 wsdl2h 在线读取，不随项目分发。MSYS2 版支持 OASIS 的 HTTPS 重定向。脚本自动在 wsa5.h 后补入 wsdd5.h。
+3. 内置 soapcpp2 使用 `-j -C -L -x` 生成四组 C++ 客户端 Proxy、序列化代码和命名空间表。脚本检查关键输出后更新 generated。使用 `-GsoapRoot` 可指定其他含 bin/win64 和 import 的 gSOAP 目录。
 
-预期生成 DeviceBindingProxy、MediaBindingProxy、PTZBindingProxy、wsddProxy 以及序列化、类型声明和 namespace 映射文件。WS-Discovery 使用 wsddProxy 的 send_Probe 和 recv_ProbeMatches，WS-Addressing 仍使用 wsaapi。这里没有链接旧版 soapClient.cpp 或 wsddapi.c。
+## 离线重建 Proxy
 
-## 扩展新的服务
+已有 generated/onvif.h 时可跳过 wsdl2h，不需要 MSYS2 或网络。该方式不会读取 WSDL 的改动，可与 -Preview 组合。
 
-现有 onvif.h 来源为 ONVIF specs-26.06 中的三份 WSDL。
+```powershell
+.\tools\generate.ps1 -ProxyOnly
+```
 
-- wsdl/ver10/device/wsdl/devicemgmt.wsdl
-- wsdl/ver10/media/wsdl/media.wsdl
-- wsdl/ver20/ptz/wsdl/ptz.wsdl
+## 扩展服务
 
-原始规范可从 [ONVIF specifications](https://github.com/onvif/specs) 获取。增加服务前请在独立目录使用 wsdl2h、WS/typemap.dat 和完整 WSDL 依赖生成候选头文件。注意保留 wsdd5.h 导入，检查命名空间、类型映射和主机绝对路径。仓库未记录最初 wsdl2h 的完整选项，当前脚本只复现从 onvif.h 到 Proxy 的步骤。
-
-确认新头文件后再更新 generated/onvif.h 并执行脚本。将新增 Proxy 的 cpp 加到根 CMakeLists.txt 的 onvif_generated 目标，再完成服务类、示例和回环测试。
+向 tools/generate.ps1 的 $inputs 数组加入新 WSDL，保留原有输入。先预览并检查生成结果，再执行完整生成。将新 Proxy 的 .cpp 加入根 CMakeLists.txt 的 onvif_generated 目标，完成服务类、示例和测试。

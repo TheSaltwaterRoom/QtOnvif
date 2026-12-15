@@ -4,7 +4,7 @@
 
 ## 快速开始
 
-1. 按 [构建指南](docs/build.md) 配置本机 Qt、CMake、编译器和 Perl。项目自带 gSOAP、OpenSSL 和 zlib 源码，普通构建无需 vcpkg、下载 WSDL 或联网获取第三方库。
+1. 按 [构建指南](docs/build.md) 配置本机 Qt、CMake、编译器和 Perl。项目自带 ONVIF Specs 26.06 以及 gSOAP、OpenSSL 和 zlib 源码，普通构建无需 vcpkg、下载 WSDL 或联网获取第三方库。
 2. 将 `config/camera.example.ini` 复制为 `config/camera.ini`，填入设备管理地址、用户名、密码。多网卡环境下将 `LocalIPv4` 设为**本机连接摄像机的网卡地址**。
 3. 在 Qt Creator 选择示例目标，工作目录设为仓库根目录，或传入 `--config <INI路径>`。命令行示例见下表。
 
